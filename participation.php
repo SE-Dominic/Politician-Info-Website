@@ -14,9 +14,17 @@
  *   - comments use parent_comment_id (exposed to the browser as parent_id) and edited_at,
  *     and are soft-deleted (status='removed') to match the comments/ discussions design.
  *
- * Reads (GET ?action=):   feedback, comments
+ * Reads (GET ?action=):   feedback, comments, mod_queue
  * Writes (POST action=):  feedback_set, source_add, comment_add,
  *                         comment_edit, comment_delete, like_toggle
+ * Moderation (role moderator/admin): mod_source_review, mod_comment_remove,
+ *                         mod_comment_restore, mod_report_resolve
+ *
+ * The moderation actions are the connection to moderator.html / admin.html:
+ * they let a moderator approve/reject submitted sources and remove any member's
+ * comment (not just their own), and read the review queue. Role is read from
+ * users.role; reports is the accounts/moderation group's table (read here so the
+ * queue can show which comment a report targets).
  *
  * Responses match the team's shape: { "data": ... } on success, { "error": ... }
  * with an HTTP error code on failure (so the existing readLaceJSON() works).
@@ -39,6 +47,27 @@ header("Cache-Control: no-store");
 function participationUserId(): int
 {
     return (int) ($_SESSION["user_id"] ?? 1);
+}
+
+/** Reads the signed-in user's role from the users table ('user', 'moderator', 'admin'). */
+function participationUserRole(mysqli $db, int $uid): string
+{
+    $rows = laceRows_SELECT($db, "SELECT role FROM users WHERE user_id=?", [$uid]);
+    return (string) ($rows[0]["role"] ?? "user");
+}
+
+/**
+ * Throws unless the signed-in user is a moderator or admin.
+ *
+ * Note: thrown as InvalidArgumentException so the team's sendReadError() returns
+ * the message with HTTP 400 (its handler only surfaces messages for
+ * InvalidArgumentException/OutOfBoundsException; other types are masked as 503).
+ */
+function requireModerator(mysqli $db, int $uid): void
+{
+    if (!in_array(participationUserRole($db, $uid), ["moderator", "admin"], true)) {
+        throw new InvalidArgumentException("Moderator access required.");
+    }
 }
 
 /** Reads a request value from POST (writes) or GET (reads). */
@@ -396,6 +425,87 @@ function participationAction(mysqli $db): mixed
                 $count = laceRows_SELECT($db, "SELECT COUNT(*) AS n FROM comment_likes WHERE comment_id=?", [$commentId]);
                 return ["liked" => $liked, "like_count" => (int) ($count[0]["n"] ?? 0)];
             });
+
+        // ---- moderator.html / admin.html (moderation of this member's content) ----
+        case "mod_queue": // GET  -> pending sources + open content reports (with comment text)
+            requireModerator($db, $uid);
+            $pendingSources = laceRows_SELECT(
+                $db,
+                "SELECT source_id, congress, billType, billNumber, submitted_by, source_type,
+                        url, cited_claim, status, created_at
+                 FROM sources WHERE status='pending' ORDER BY created_at ASC",
+            );
+            $reportedComments = laceRows_SELECT(
+                $db,
+                "SELECT r.report_id, r.comment_id, r.reason, r.details, r.status AS report_status,
+                        c.body AS comment_body, c.status AS comment_status, c.user_id AS comment_author_id
+                 FROM reports r LEFT JOIN comments c ON c.comment_id = r.comment_id
+                 WHERE r.report_type='content' AND r.status IN ('open','escalated')
+                 ORDER BY r.created_at ASC",
+            );
+            return ["pending_sources" => $pendingSources, "reported_comments" => $reportedComments];
+
+        case "mod_source_review": // POST  source_id, decision=approved|rejected, review_note?
+            requirePost();
+            requireModerator($db, $uid);
+            $sourceId = reqInt("source_id", 1, PHP_INT_MAX);
+            $decision = (string) reqValue("decision", "");
+            if (!in_array($decision, ["approved", "rejected"], true)) {
+                throw new InvalidArgumentException("Decision must be approved or rejected.");
+            }
+            $note = trim((string) reqValue("review_note", ""));
+            $changed = participationWrite(
+                $db,
+                "UPDATE sources SET status=?, reviewed_by=?, reviewed_at=NOW(), review_note=?
+                 WHERE source_id=?",
+                [$decision, $uid, $note === "" ? null : $note, $sourceId],
+            );
+            if ($changed === 0) {
+                throw new OutOfBoundsException("Source not found.");
+            }
+            return ["source_id" => $sourceId, "status" => $decision];
+
+        case "mod_comment_remove": // POST  comment_id  (remove anyone's comment + its replies)
+            requirePost();
+            requireModerator($db, $uid);
+            $commentId = reqInt("comment_id", 1, PHP_INT_MAX);
+            if (!laceRows_SELECT($db, "SELECT 1 FROM comments WHERE comment_id=?", [$commentId])) {
+                throw new OutOfBoundsException("Comment not found.");
+            }
+            inLaceTransaction($db, function () use ($db, $commentId) {
+                softDeleteSubtree($db, $commentId);
+            });
+            return ["removed" => $commentId];
+
+        case "mod_comment_restore": // POST  comment_id  (un-remove a single comment)
+            requirePost();
+            requireModerator($db, $uid);
+            $commentId = reqInt("comment_id", 1, PHP_INT_MAX);
+            $changed = participationWrite(
+                $db,
+                "UPDATE comments SET status='visible' WHERE comment_id=? AND status='removed'",
+                [$commentId],
+            );
+            return ["restored" => $commentId, "changed" => $changed];
+
+        case "mod_report_resolve": // POST  report_id, resolution=resolved|dismissed, note?
+            requirePost();
+            requireModerator($db, $uid);
+            $reportId = reqInt("report_id", 1, PHP_INT_MAX);
+            $resolution = (string) reqValue("resolution", "");
+            if (!in_array($resolution, ["resolved", "dismissed"], true)) {
+                throw new InvalidArgumentException("Resolution must be resolved or dismissed.");
+            }
+            $note = trim((string) reqValue("note", ""));
+            $changed = participationWrite(
+                $db,
+                "UPDATE reports SET status=?, handled_by=?, decision_note=? WHERE report_id=?",
+                [$resolution, $uid, $note === "" ? null : $note, $reportId],
+            );
+            if ($changed === 0) {
+                throw new OutOfBoundsException("Report not found.");
+            }
+            return ["report_id" => $reportId, "status" => $resolution];
 
         default:
             throw new InvalidArgumentException("Unknown action.");
