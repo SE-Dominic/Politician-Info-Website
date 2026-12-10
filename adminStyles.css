@@ -1,59 +1,44 @@
-:root {
-    color-scheme: light;
-    font-family: Arial, Helvetica, sans-serif;
-    color: #202124;
-    background: #f3f4f4;
+.admin-auth-pending {
+    visibility: hidden;
 }
 
-* {
-    box-sizing: border-box;
-}
-
-body {
+.admin-dashboard {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     grid-template-areas:
+        "overview overview"
         "users reports"
         "escalations logs";
-    gap: 14px;
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 0 20px 20px;
-    background: #f3f4f4;
-    color: #202124;
-    font-size: 14px;
+    gap: 16px;
 }
 
-header {
+.admin-overview {
+    grid-area: overview;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(420px, 0.95fr);
-    grid-template-rows: auto auto;
     align-items: center;
-    gap: 2px 24px;
-    max-width: 1440px;
-    margin: 0 auto 18px;
-    padding: 22px 26px 20px;
-    border-bottom: 1px solid #bfc2c4;
-    background: #fff;
+    gap: 16px 24px;
+    padding: 20px 24px;
+    background-color: White;
+    border: 1px solid Silver;
+    border-radius: 8px;
 }
 
-header h2 {
-    margin: 0;
+.admin-overview h1 {
+    margin: 0 0 0.35rem;
+    color: DarkSlateGray;
     font-size: 1.65rem;
-    font-weight: 700;
 }
 
-header p {
+.admin-overview p {
     margin: 0;
-    color: #606367;
+    color: DimGray;
 }
 
 #metricsBoard {
-    grid-column: 2;
-    grid-row: 1 / span 2;
     overflow: hidden;
-    border-radius: 3px;
-    background: #eceeef;
+    border-radius: 5px;
+    background-color: AliceBlue;
 }
 
 #metricsBoard table {
@@ -82,7 +67,7 @@ header p {
     gap: 5px;
     padding: 13px 10px;
     border: 0;
-    border-right: 1px solid #c8cbcd;
+    border-right: 1px solid Silver;
     text-align: center;
     font-size: 1.2rem;
     font-weight: 700;
@@ -93,7 +78,7 @@ header p {
 }
 
 #metricsBoard td::after {
-    color: #64676a;
+    color: DimGray;
     font-size: 0.78rem;
     font-weight: 400;
 }
@@ -119,11 +104,10 @@ header p {
 #moderatorEscalations,
 #siteLogsAndActivity {
     min-width: 0;
-    padding: 14px;
-    border: 1px solid #c9ccce;
-    border-radius: 4px;
-    background: #fff;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+    padding: 16px;
+    border: 1px solid Silver;
+    border-radius: 8px;
+    background-color: White;
 }
 
 #adminUserManagement {
@@ -158,51 +142,42 @@ header p {
     gap: 10px;
 }
 
-#adminUserManagement h3,
-#adminTechnicalReports h3,
-#moderatorEscalations::before,
-#siteLogsAndActivity::before {
+#adminUserManagement h2,
+#adminTechnicalReports h2 {
     align-self: center;
     margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-}
-
-#moderatorEscalations::before {
-    content: "Moderator Escalations";
-}
-
-#siteLogsAndActivity::before {
-    content: "Site Logs / Activity";
+    font-size: 1.1rem;
 }
 
 button,
 input,
 select {
-    min-height: 34px;
-    color: #292b2d;
+    min-height: 36px;
+    color: DarkSlateGray;
     font: inherit;
 }
 
-button {
+.admin-dashboard button {
     padding: 6px 11px;
-    border: 1px solid #b7babd;
-    border-radius: 3px;
-    background: rgb(218 220 222 / 78%);
+    border: 1px solid Teal;
+    border-radius: 5px;
+    color: White;
+    background-color: Teal;
     cursor: pointer;
 }
 
-button:hover {
-    background: #d0d2d4;
+.admin-dashboard button:hover {
+    border-color: MidnightBlue;
+    background-color: MidnightBlue;
 }
 
-input,
-select {
+.admin-dashboard input,
+.admin-dashboard select {
     min-width: 0;
     padding: 6px 9px;
-    border: 1px solid #bfc2c4;
-    border-radius: 3px;
-    background: #fff;
+    border: 1px solid Silver;
+    border-radius: 5px;
+    background-color: White;
 }
 
 #adminUserManagement > input {
@@ -231,7 +206,7 @@ select {
     gap: 0;
     margin: 0;
     padding: 0;
-    border-bottom: 1px solid #d5d7d9;
+    border-bottom: 1px solid Silver;
     list-style: none;
 }
 
@@ -243,14 +218,14 @@ select {
 #adminTechnicalReports > ul a {
     display: block;
     padding: 8px 10px;
-    color: #53565a;
+    color: DarkSlateGray;
     text-decoration: none;
     white-space: nowrap;
 }
 
 #adminTechnicalReports > ul li:first-child a {
-    border-bottom: 2px solid #333;
-    color: #202124;
+    border-bottom: 2px solid Teal;
+    color: DarkSlateGray;
     font-weight: 700;
 }
 
@@ -259,13 +234,12 @@ select {
     padding: 7px 12px;
     border: 0;
     border-radius: 0;
+    color: DarkSlateGray;
     background: transparent;
-    color: #55585b;
 }
 
 #moderatorEscalations > ul li:first-child button {
-    border-bottom: 2px solid #333;
-    color: #202124;
+    border-bottom: 2px solid Teal;
     font-weight: 700;
 }
 
@@ -278,29 +252,29 @@ select {
     overflow-x: auto;
 }
 
-table {
+.admin-dashboard table {
     width: 100%;
     border-collapse: collapse;
-    background: #fff;
+    background-color: White;
 }
 
-th,
-td {
+.admin-dashboard th,
+.admin-dashboard td {
     padding: 9px 10px;
-    border: 1px solid #d9dbdd;
+    border: 1px solid Silver;
     text-align: left;
     vertical-align: middle;
 }
 
-th {
-    background: #eff0f1;
-    color: #343638;
+.admin-dashboard th {
+    background-color: AliceBlue;
+    color: DarkSlateGray;
     font-size: 0.83rem;
     font-weight: 700;
     white-space: nowrap;
 }
 
-td {
+.admin-dashboard td {
     font-size: 0.84rem;
 }
 
@@ -308,8 +282,8 @@ td {
 #adminTechnicalReports > button:nth-last-child(-n + 2),
 #moderatorEscalations > button:nth-last-child(-n + 2),
 #siteLogsAndActivity > button:nth-last-child(-n + 2) {
-    min-width: 34px;
-    min-height: 30px;
+    min-width: 36px;
+    min-height: 32px;
     padding: 4px 8px;
 }
 
@@ -331,53 +305,57 @@ td {
 
 #siteLogsAndActivity > select:first-of-type {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 1;
 }
 
 #siteLogsAndActivity > select:nth-of-type(2) {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1;
 }
 
 #siteLogsAndActivity > button:first-of-type {
     grid-column: 3;
-    grid-row: 2;
+    grid-row: 1;
 }
 
 #siteLogsAndActivity > #siteLogsTable {
-    grid-row: 3;
+    grid-row: 2;
 }
 
 @media (max-width: 900px) {
-    body {
+    .admin-dashboard {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas:
+            "overview"
             "users"
             "reports"
             "escalations"
             "logs";
     }
 
-    header {
+    .admin-overview {
         grid-template-columns: 1fr;
-        grid-template-rows: auto;
         gap: 8px;
-    }
-
-    #metricsBoard {
-        grid-column: 1;
-        grid-row: auto;
-        margin-top: 8px;
     }
 }
 
 @media (max-width: 560px) {
-    body {
+    .admin-dashboard {
         gap: 10px;
-        padding: 0 10px 12px;
     }
 
-    header {
+    #adminUserManagement h2,
+    #adminTechnicalReports h2 {
+        grid-column: 1 / -1;
+    }
+
+    #adminUserManagement > button:first-of-type,
+    #adminTechnicalReports > button:first-of-type {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    .admin-overview {
         padding: 16px 14px;
     }
 
@@ -390,14 +368,14 @@ td {
     }
 
     #metricsBoard td:nth-child(-n + 2) {
-        border-bottom: 1px solid #c8cbcd;
+        border-bottom: 1px solid Silver;
     }
 
     #adminUserManagement,
     #adminTechnicalReports,
     #moderatorEscalations,
     #siteLogsAndActivity {
-        padding: 11px;
+        padding: 12px;
     }
 
     #userFilters {
@@ -418,11 +396,11 @@ td {
 
     #siteLogsAndActivity > button:first-of-type {
         grid-column: 2;
-        grid-row: 2;
+        grid-row: 1;
         justify-self: end;
     }
 
     #siteLogsAndActivity > #siteLogsTable {
-        grid-row: 3;
+        grid-row: 2;
     }
 }
