@@ -6,25 +6,36 @@ const districtCounts = { //hardcoded districts
     SD:1, TN:9, TX:38, UT:4, VT:1, VA:11, WA:10, WV:2, WI:8, WY:1
     };
 
-const stateSelect = document.getElementById('createUserState');
-const districtSelect = document.getElementById('createUserDistrict');
+function configureDistrictSelect(stateSelect, districtSelect) {
+    stateSelect.addEventListener('change', () => {
+        const count = districtCounts[stateSelect.value] || 0;
+        districtSelect.innerHTML = '<option value="" selected>Select a district</option>';
 
-stateSelect.addEventListener('change', () => {
-    const n = districtCounts[stateSelect.value] || 0;
-    districtSelect.innerHTML = '<option value="" selected>Select a district</option>';
-
-    if (n === 0) {
-        districtSelect.disabled = true;
-        return;
-    }
-
-    if (n === 1) {
-        const label = stateSelect.value === 'DC' ? 'Delegate (at-large)' : 'At-large';
-        districtSelect.add(new Option(label, 1));
-    } else {
-        for (let i = 1; i <= n; i++) {
-        districtSelect.add(new Option('District ' + i, i));
+        if (count === 0) {
+            districtSelect.disabled = true;
+            return;
         }
-    }
-    districtSelect.disabled = false;
-});
+
+        if (count === 1) {
+            const label = stateSelect.value === 'DC' ? 'Delegate (at-large)' : 'At-large';
+            districtSelect.add(new Option(label, 1));
+        } else {
+            for (let district = 1; district <= count; district++) {
+                districtSelect.add(new Option('District ' + district, district));
+            }
+        }
+        districtSelect.disabled = false;
+    });
+}
+
+const signupStateSelect = document.getElementById('createUserState');
+const signupDistrictSelect = document.getElementById('createUserDistrict');
+if (signupStateSelect && signupDistrictSelect) {
+    configureDistrictSelect(signupStateSelect, signupDistrictSelect);
+}
+
+const profileStateSelect = document.getElementById('editProfileState');
+const profileDistrictSelect = document.getElementById('editProfileDistrict');
+if (profileStateSelect && profileDistrictSelect) {
+    configureDistrictSelect(profileStateSelect, profileDistrictSelect);
+}

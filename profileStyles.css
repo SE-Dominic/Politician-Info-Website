@@ -26,6 +26,27 @@ body {
     gap: 16px;
 }
 
+.profile-message {
+    min-height: 1.25em;
+    margin: 12px 0;
+    color: Teal;
+    font-weight: 600;
+}
+
+.profile-message.error {
+    color: FireBrick;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
 #displayUserInfo,
 #accountSettings,
 #editUserProfile,
@@ -99,6 +120,10 @@ body {
 #accountSettings h5 {
     margin: 0 0 10px;
     font-size: 1rem;
+}
+
+#accountSettings form button {
+    width: 100%;
 }
 
 #accountSettings input {
@@ -198,12 +223,12 @@ body {
     grid-row: 3;
 }
 
-#editUserProfile label[for=""],
+#editUserProfile label[for="editProfileState"],
 #editUserProfile #editProfileState {
     grid-column: 1;
 }
 
-#editUserProfile label[for=""] {
+#editUserProfile label[for="editProfileState"] {
     grid-row: 4;
 }
 
