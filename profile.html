@@ -4,34 +4,52 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Profile</title>
+	<link rel="stylesheet" href="styles.css">
+	<link rel="stylesheet" href="profileStyles.css">
 </head>
 <body>
+	<header class="site-header">
+		<nav>
+			<a href="home.html">Home</a>
+			<a href="legislator.html">Legislators</a>
+			<a href="bills.html">Bills</a>
+			<a href="discussion.html">Discussions</a>
+			<a href="compare.html">Compare</a>
+			<a href="profile.html" aria-current="page">Profile</a>
+			<a href="access.html">Login/Register</a>
+		</nav>
+	</header>
+    <p id="profileMessage" class="profile-message" role="status" aria-live="polite"></p>
+	<main class="profile-layout">
     <div id="displayUserInfo">
-        <h2><!--User first and last name here--></h2>
-        <h6><!--When account was created (year)--></h6>
+        <h2 id="profileUsername">Loading profile...</h2>
+        <h6 id="profileCreatedYear"></h6>
         <ul>
-            <li>State: </li>
-            <li>District: </li>
-            <li>Political Affiliation: </li>
-            <li>Account Status: </li>
+            <li>State: <span id="profileState"></span></li>
+            <li>District: <span id="profileDistrict"></span></li>
+            <li>Political Affiliation: <span id="profileAffiliation"></span></li>
+            <li>Account Status: <span id="profileStatus"></span></li>
         </ul>
     </div>
     <div id="accountSettings">
-        <h5><b>Update Password</b></h5>
-        <input type="text" id="currentPasswordInput" placeholder="Current Password">
-        <br>
-        <input type="text" id="newPasswordInput" placeholder="New Password">
-        <br>
-        <input type="text" id="confirmNewPasswordInput" placeholder="Confirm New Password">
+        <form id="passwordForm">
+            <h5><b>Update Password</b></h5>
+            <label class="visually-hidden" for="currentPasswordInput">Current Password</label>
+            <input type="password" id="currentPasswordInput" placeholder="Current Password" autocomplete="current-password" required>
+            <label class="visually-hidden" for="newPasswordInput">New Password</label>
+            <input type="password" id="newPasswordInput" placeholder="New Password" autocomplete="new-password" minlength="8" required>
+            <label class="visually-hidden" for="confirmNewPasswordInput">Confirm New Password</label>
+            <input type="password" id="confirmNewPasswordInput" placeholder="Confirm New Password" autocomplete="new-password" minlength="8" required>
+            <button type="submit">Update Password</button>
+        </form>
         <hr>
-        <button onclick="logoutUser()" id="logoutButton">Logout</button>
+        <button type="button" id="logoutButton">Logout</button>
     </div>
-    <div id="editUserProfile">
-        <label for="editProfileUserName">Username</label>
-        <input type="text" id="editProfileUsernameInput">
-        <br>
-        <label for="">State</label>
-        <select name="editProfileState" id="editProfileState">
+    <form id="editUserProfile">
+        <label for="editProfileUsernameInput">Username</label>
+        <input type="text" id="editProfileUsernameInput" minlength="3" maxlength="50" required>
+        <label for="editProfileState">State</label>
+        <select name="state" id="editProfileState" required>
             <option value="" disabled selected>Select a state</option>
             <option value="AL">Alabama</option>
             <option value="AK">Alaska</option>
@@ -85,14 +103,12 @@
             <option value="WI">Wisconsin</option>
             <option value="WY">Wyoming</option>
         </select>
-        <br>
         <label for="editProfileDistrict">District</label>
-        <select id="editProfileDistrict">
+        <select id="editProfileDistrict" name="district" required>
             <option value="" disabled selected>Select District</option>
         </select>
-        <br>
-        <button onclick="saveChanges()">Save Changes</button>
-    </div>
+        <button type="submit">Save Changes</button>
+    </form>
     <div id="userHistorySection">
         <div id="myComments">
             <h3>My Comments</h3>
@@ -128,5 +144,110 @@
             </ul>
         </div>
     </div>
+	</main>
+    <script src="districts.js"></script>
+    <script>
+        let profileCsrfToken = '';
+        const profileMessage = document.getElementById('profileMessage');
+        const stateSelect = document.getElementById('editProfileState');
+        const districtSelect = document.getElementById('editProfileDistrict');
+
+        function showProfileMessage(message, isError = false) {
+            profileMessage.textContent = message;
+            profileMessage.classList.toggle('error', isError);
+        }
+
+        async function sendProfileRequest(fields) {
+            const response = await fetch('profile.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ ...fields, csrf_token: profileCsrfToken })
+            });
+            const result = await response.json();
+            if (response.status === 401) {
+                window.location.href = 'access.html';
+                throw new Error(result.error || 'Please sign in again.');
+            }
+            if (!response.ok) throw new Error(result.error || 'The request could not be completed.');
+            return result;
+        }
+
+        function renderProfile(profile) {
+            document.getElementById('profileUsername').textContent = profile.username;
+            document.getElementById('profileCreatedYear').textContent =
+                profile.created_year ? `Member since ${profile.created_year}` : 'Account creation year unavailable';
+            document.getElementById('profileState').textContent = profile.state_name || 'Not provided';
+            document.getElementById('profileDistrict').textContent =
+                profile.district === null ? 'Not provided' : profile.district;
+            document.getElementById('profileAffiliation').textContent = profile.affiliation || 'Not provided';
+            document.getElementById('profileStatus').textContent = profile.status || 'Unknown';
+            document.getElementById('editProfileUsernameInput').value = profile.username;
+            if (profile.state) {
+                stateSelect.value = profile.state;
+                stateSelect.dispatchEvent(new Event('change'));
+                districtSelect.value = profile.district ?? '';
+            }
+        }
+
+        async function loadProfile() {
+            try {
+                const response = await fetch('profile.php', { cache: 'no-store' });
+                const result = await response.json();
+                if (response.status === 401) {
+                    window.location.href = 'access.html';
+                    return;
+                }
+                if (!response.ok) throw new Error(result.error || 'Unable to load your profile.');
+                profileCsrfToken = result.csrf_token;
+                renderProfile(result.profile);
+            } catch (error) {
+                showProfileMessage(error.message || 'Unable to load your profile.', true);
+            }
+        }
+
+        document.getElementById('editUserProfile').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            try {
+                const result = await sendProfileRequest({
+                    action: 'edit_profile',
+                    username: document.getElementById('editProfileUsernameInput').value,
+                    state: stateSelect.value,
+                    district: districtSelect.value
+                });
+                renderProfile(result.profile);
+                showProfileMessage(result.message);
+            } catch (error) {
+                showProfileMessage(error.message || 'Unable to update your profile.', true);
+            }
+        });
+
+        document.getElementById('passwordForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            try {
+                const result = await sendProfileRequest({
+                    action: 'update_password',
+                    current_password: document.getElementById('currentPasswordInput').value,
+                    new_password: document.getElementById('newPasswordInput').value,
+                    confirm_password: document.getElementById('confirmNewPasswordInput').value
+                });
+                document.getElementById('passwordForm').reset();
+                showProfileMessage(result.message);
+            } catch (error) {
+                showProfileMessage(error.message || 'Unable to update your password.', true);
+            }
+        });
+
+        document.getElementById('logoutButton').addEventListener('click', async () => {
+            try {
+                await sendProfileRequest({ action: 'logout' });
+                window.location.href = 'access.html';
+            } catch (error) {
+                showProfileMessage(error.message || 'Unable to sign out.', true);
+            }
+        });
+
+        loadProfile();
+    </script>
+    <script src="adminNav.js" defer></script>
 </body>
 </html>
