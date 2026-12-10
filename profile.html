@@ -4,6 +4,8 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Profile</title>
+	<link rel="stylesheet" href="profileStyles.css">
+	<script src="profile.js" defer></script>
 </head>
 <body>
     <div id="displayUserInfo">
@@ -24,7 +26,11 @@
         <br>
         <input type="text" id="confirmNewPasswordInput" placeholder="Confirm New Password">
         <hr>
-        <button onclick="logoutUser()" id="logoutButton">Logout</button>
+        <p id="accountActionMessage" role="status" aria-live="polite"></p>
+        <div class="account-actions">
+            <button type="button" id="logoutButton" disabled>Sign Out</button>
+            <button type="button" id="deleteAccountButton" class="danger" disabled>Delete Account</button>
+        </div>
     </div>
     <div id="editUserProfile">
         <label for="editProfileUserName">Username</label>

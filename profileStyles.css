@@ -135,6 +135,34 @@ body {
     background: #d0d2d4;
 }
 
+#accountActionMessage {
+    min-height: 1.4em;
+    margin: 0 0 8px;
+    color: #606367;
+}
+
+.account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#accountSettings button.danger {
+    border-color: #b42318;
+    background: #b42318;
+    color: #fff;
+}
+
+#accountSettings button.danger:hover {
+    border-color: #8f1c13;
+    background: #8f1c13;
+}
+
+#accountSettings button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 #editUserProfile {
     grid-area: edit;
     display: grid;

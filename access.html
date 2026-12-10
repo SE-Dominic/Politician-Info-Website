@@ -20,14 +20,14 @@
                 <h2><b>Welcome Back</b></h2>
                 <br>
                 <p><strong>Sign in to your LACE account.</strong></p>
-                <form>
+                <form action="login.php" method="post">
                     <label for="accountSignInInput">Email or Username</label>
                     <br>
-                    <input type="text" name="accountSignIn" id="accountSignInInput">
+                    <input type="text" name="accountSignIn" id="accountSignInInput" autocomplete="username" required>
                     <br>
                     <label for="accountPasswordInput">Password</label>
                     <br>
-                    <input type="password" name="accountPassword" id="accountPasswordInput">
+                    <input type="password" name="accountPassword" id="accountPasswordInput" autocomplete="current-password" required>
                     <br>
                     <label for="rememberMeBox">Remember Me</label>
                     <input type="checkbox" name="rememberMeBox" id="rememberMeBox">
