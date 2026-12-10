@@ -136,6 +136,24 @@ body {
     color: MidnightBlue;
 }
 
+.admin-sign-in {
+    margin-top: 1rem;
+    padding: 0.75rem 0.9rem;
+    background-color: AliceBlue;
+    border: 1px solid Silver;
+    border-radius: 5px;
+}
+
+.admin-sign-in summary {
+    color: DarkSlateGray;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.admin-sign-in form {
+    margin-top: 0.65rem;
+}
+
 button {
     margin-top: 0.6rem;
     padding: 0.65rem 1rem;

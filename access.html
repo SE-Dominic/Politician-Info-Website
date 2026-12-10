@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="accessStyles.css">
     <script src="districts.js" defer></script>
+    <script src="adminNav.js" defer></script>
 </head>
 <body>
     <header class="site-header">
@@ -46,6 +47,17 @@
                     <br>
                     <button type="submit">Sign In</button>
                 </form>
+                <details class="admin-sign-in">
+                    <summary>Administrator sign in</summary>
+                    <form action="login.php" method="post">
+                        <input type="hidden" name="loginIntent" value="admin">
+                        <label for="adminAccountSignIn">Email or Username</label>
+                        <input type="text" name="accountSignIn" id="adminAccountSignIn" autocomplete="username" required>
+                        <label for="adminAccountPassword">Password</label>
+                        <input type="password" name="accountPassword" id="adminAccountPassword" autocomplete="current-password" required>
+                        <button type="submit">Sign In as Administrator</button>
+                    </form>
+                </details>
                 <hr>
                 <h5>Don't have an account? <a href="#">Create One</a></h5>
             </td>

@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/laceDatabase.php';
+require_once __DIR__ . '/laceSession.php';
 
-session_start();
+startLaceSession();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -112,8 +113,14 @@ if ($action === 'logout') {
     $_SESSION = [];
     if (ini_get('session.use_cookies')) {
         $cookie = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000, $cookie['path'], $cookie['domain'],
-            $cookie['secure'], $cookie['httponly']);
+        setcookie(session_name(), '', [
+            'expires' => time() - 42000,
+            'path' => $cookie['path'],
+            'domain' => $cookie['domain'],
+            'secure' => $cookie['secure'],
+            'httponly' => $cookie['httponly'],
+            'samesite' => $cookie['samesite'] ?? 'Lax',
+        ]);
     }
     session_destroy();
     profileReply(200, ['message' => 'Signed out.']);

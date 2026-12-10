@@ -26,8 +26,9 @@
 declare(strict_types=1);
 
 require_once __DIR__ . "/laceDatabase.php";
+require_once __DIR__ . "/laceSession.php";
 
-session_start();
+startLaceSession();
 header("Content-Type: application/json; charset=utf-8");
 header("Cache-Control: no-store");
 

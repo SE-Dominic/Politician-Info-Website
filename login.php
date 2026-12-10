@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/laceSession.php';
+startLaceSession();
 require __DIR__ . '/laceDatabase.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -9,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $login    = trim($_POST['accountSignIn'] ?? '');
 $password = $_POST['accountPassword'] ?? '';
+$adminLogin = ($_POST['loginIntent'] ?? '') === 'admin';
 
 if ($login === '' || $password === '') {
     http_response_code(400);
@@ -40,10 +42,14 @@ if ($user['status'] !== 'active') {
     http_response_code(403);
     exit('This account is not active.');
 }
+if ($adminLogin && $user['role'] !== 'admin') {
+    http_response_code(403);
+    exit('Administrator access is only available to admin accounts.');
+}
 
 session_regenerate_id(true);
 $_SESSION['user_id']  = $user['user_id'];
 $_SESSION['username'] = $user['username'];
 $_SESSION['role']     = $user['role'];
 
-header('Location: home.html');
+header('Location: ' . ($adminLogin ? 'admin.php' : 'home.html'));
